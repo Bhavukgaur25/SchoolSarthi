@@ -18,42 +18,40 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Set up Java 17
+      - name: Pick Java version from the Capacitor version
+        id: jv
+        run: |
+          MAJOR=$(node -p "const p=require('./package.json');const v=(p.dependencies&&p.dependencies['@capacitor/android'])||(p.devDependencies&&p.devDependencies['@capacitor/android'])||'6';parseInt(v.replace(/[^0-9.]/g,''))")
+          echo "Capacitor major version: $MAJOR"
+          if [ "$MAJOR" -ge 7 ]; then echo "java=21" >> "$GITHUB_OUTPUT"; else echo "java=17" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ steps.jv.outputs.java }}
 
-      - name: Copy website files into a build folder
+      - name: Check website files exist
         run: |
-          mkdir -p build/www
-          rsync -a \
-            --exclude='.git' --exclude='.github' --exclude='build' \
-            --exclude='node_modules' --exclude='manifest.json' \
-            --exclude='*.zip' --exclude='README.md' \
-            ./ build/www/
-          ls -la build/www
-          test -f build/www/index.html
+          ls -la www
+          test -f www/index.html
 
-      - name: Create Capacitor Android project
-        working-directory: build
-        run: |
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init SchoolSaathi com.schoolsaathi.demo --web-dir=www
-          npx cap add android
-          npx cap sync android
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync website files into the Android project
+        run: npx cap sync android
 
       - name: Build debug APK
-        working-directory: build/android
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp build/android/app/build/outputs/apk/debug/app-debug.apk SchoolSaathi.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SchoolSaathi.apk
 
       - name: Save APK as a workflow artifact
         uses: actions/upload-artifact@v4
