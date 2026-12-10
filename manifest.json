@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "description": "SchoolSaathi demo app",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "SchoolSarthi",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "SchoolSarthi",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}
