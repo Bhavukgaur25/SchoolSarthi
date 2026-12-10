@@ -1,0 +1,6 @@
+{
+  "appId": "in.schoolsaathi.demo",
+  "appName": "SchoolSaathi",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ffffff" }
+}

@@ -1,0 +1,5 @@
+package in.schoolsaathi.demo;
+
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {}
